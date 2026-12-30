@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer/user profile PII. Never stores self-assigned roles.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "state": { "type": "string", "maxLength": 64 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "preferredHubId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "Trusted RBAC role assignment managed exclusively by administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["customer", "supplier", "hub_operator", "admin"] },
+        "assignedBy": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "assignedBy", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Supplier or farmer business profile. Always starts with pending verificationStatus.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "businessType": { "type": "string", "enum": ["farm", "cooperative", "aggregator", "processor"] },
+        "state": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "under_review", "approved", "rejected"] },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessName", "contactName", "businessType", "state", "city", "verificationStatus", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "SupplierVerification": {
+      "title": "SupplierVerification",
+      "description": "Verification submission metadata for administrator review.",
+      "type": "object",
+      "properties": {
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "registrationNumber": { "type": "string", "maxLength": 100 },
+        "idType": { "type": "string", "maxLength": 80 },
+        "farmLocation": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "under_review", "approved", "rejected"] },
+        "reviewNotes": { "type": "string", "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierId", "ownerId", "farmLocation", "status", "createdAt", "updatedAt"]
+    },
+    "ProductCategory": {
+      "title": "ProductCategory",
+      "description": "Public agricultural produce category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["name", "slug"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Agricultural produce listing submitted by a supplier.",
+      "type": "object",
+      "properties": {
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "unitLabel": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "expectedPriceNgn": { "type": "number" },
+        "marketPriceNgn": { "type": "number" },
+        "availableQty": { "type": "number" },
+        "originState": { "type": "string", "maxLength": 64 },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierId", "ownerId", "supplierName", "title", "category", "unitLabel", "expectedPriceNgn", "availableQty", "approvalStatus", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "CollectionHub": {
+      "title": "CollectionHub",
+      "description": "Neighbourhood collection hub location.",
+      "type": "object",
+      "properties": {
+        "operatorId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "contactPhone": { "type": "string", "maxLength": 32 },
+        "operatingHours": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["pending", "approved", "suspended"] },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "state", "city", "address", "status", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "HubApplication": {
+      "title": "HubApplication",
+      "description": "Application to operate a neighbourhood collection hub. Always starts pending.",
+      "type": "object",
+      "properties": {
+        "applicantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "storageCapacity": { "type": "string", "maxLength": 140 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "under_review", "approved", "rejected"] },
+        "reviewNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicantId", "businessName", "contactName", "email", "phone", "state", "city", "address", "status", "createdAt", "updatedAt"]
+    },
+    "GroupBuy": {
+      "title": "GroupBuy",
+      "description": "Organised bulk farm produce group purchase.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "unitLabel": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "unitPriceNgn": { "type": "number" },
+        "marketPriceNgn": { "type": "number" },
+        "minQtyPerUser": { "type": "number" },
+        "maxQtyPerUser": { "type": "number" },
+        "targetQty": { "type": "number" },
+        "committedQty": { "type": "number" },
+        "closingDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "hubId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hubName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "supplierApprovedForDisplay": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "orderTerms": { "type": "string", "maxLength": 1000 },
+        "refundTerms": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "target_met", "sourcing", "distributing", "completed", "cancelled"] },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "unitLabel", "unitPriceNgn", "marketPriceNgn", "minQtyPerUser", "maxQtyPerUser", "targetQty", "committedQty", "closingDate", "hubId", "hubName", "status", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer participation record in a group buy.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "groupBuyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupBuyTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "hubId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hubName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "quantity": { "type": "number" },
+        "unitPriceNgn": { "type": "number" },
+        "totalNgn": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["pending", "successful", "failed", "refunded", "under_review"] },
+        "orderStatus": { "type": "string", "enum": ["reserved", "awaiting_payment_config", "sourcing", "at_hub", "ready_for_collection", "collected", "cancelled"] },
+        "collectionCode": { "type": "string", "maxLength": 32 },
+        "refundTermsAccepted": { "type": "boolean" },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "groupBuyId", "groupBuyTitle", "hubId", "hubName", "quantity", "unitPriceNgn", "totalNgn", "paymentStatus", "orderStatus", "collectionCode", "refundTermsAccepted", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "CollectionRecord": {
+      "title": "CollectionRecord",
+      "description": "Hub delivery receiving, customer handover, or damaged/missing goods report.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hubId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordType": { "type": "string", "enum": ["delivery_received", "customer_collected", "damage_report"] },
+        "expectedQty": { "type": "number" },
+        "receivedQty": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "hubId", "operatorId", "recordType", "expectedQty", "receivedQty", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "type": { "type": "string", "enum": ["order", "supplier", "hub", "system", "refund"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "title", "message", "type", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Contact message, complaint, or inquiry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["general", "supplier", "hub", "complaint", "refund"] },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "category", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment state ledger record kept separate from order creation.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountNgn": { "type": "number" },
+        "provider": { "type": "string", "maxLength": 80 },
+        "reference": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "successful", "failed", "refunded", "under_review"] },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerId", "amountNgn", "provider", "reference", "status", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "Refund": {
+      "title": "Refund",
+      "description": "Refund request and resolution record.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountNgn": { "type": "number" },
+        "reason": { "type": "string", "minLength": 4, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["requested", "under_review", "approved", "rejected", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerId", "amountNgn", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "entityType": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Platform operational configuration flags.",
+      "type": "object",
+      "properties": {
+        "demoModeEnabled": { "type": "boolean" },
+        "paymentsEnabled": { "type": "boolean" },
+        "productionOrderingEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["demoModeEnabled", "paymentsEnabled", "productionOrderingEnabled", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private user PII profile documents." },
+    "/user_roles/{uid}": { "schema": { "$ref": "#/entities/UserRole" }, "description": "RBAC role assignments managed by admins." },
+    "/suppliers/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "Registered supplier business profiles." },
+    "/supplier_verifications/{verificationId}": { "schema": { "$ref": "#/entities/SupplierVerification" }, "description": "Supplier verification submissions." },
+    "/product_categories/{categoryId}": { "schema": { "$ref": "#/entities/ProductCategory" }, "description": "Public produce categories." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Produce listings submitted by suppliers." },
+    "/collection_hubs/{hubId}": { "schema": { "$ref": "#/entities/CollectionHub" }, "description": "Neighbourhood collection hubs." },
+    "/hub_applications/{applicationId}": { "schema": { "$ref": "#/entities/HubApplication" }, "description": "Collection hub partner applications." },
+    "/group_buys/{groupBuyId}": { "schema": { "$ref": "#/entities/GroupBuy" }, "description": "Organised bulk farm produce group purchases." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Customer group purchase participation orders." },
+    "/collections/{collectionId}": { "schema": { "$ref": "#/entities/CollectionRecord" }, "description": "Hub delivery and customer collection records." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User notification records." },
+    "/support_tickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Contact inquiries and complaints." },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Payment state records separate from orders." },
+    "/refunds/{refundId}": { "schema": { "$ref": "#/entities/Refund" }, "description": "Refund requests and resolution statuses." },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable administrative audit logs." },
+    "/platform_settings/{settingId}": { "schema": { "$ref": "#/entities/PlatformSettings" }, "description": "Global platform operational flags." }
+  }
+}

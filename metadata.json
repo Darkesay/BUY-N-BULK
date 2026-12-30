@@ -1,0 +1,6 @@
+{
+  "name": "BUY N BULK",
+  "description": "Nigerian agritech and group-buying platform connecting farmers, households, and neighbourhood collection hubs. Buy together. Pay less. Waste nothing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
