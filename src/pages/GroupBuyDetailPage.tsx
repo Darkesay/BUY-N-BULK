@@ -7,6 +7,7 @@ import {
   MapPin,
   Minus,
   Plus,
+  Share2,
   ShieldAlert,
   Store,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ export function GroupBuyDetailPage({ groupBuyId }: { groupBuyId: string }) {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [confirmation, setConfirmation] = useState<{
     orderId: string;
     collectionCode: string;
@@ -162,14 +164,32 @@ export function GroupBuyDetailPage({ groupBuyId }: { groupBuyId: string }) {
   return (
     <div className="bg-[#F8F5EA] py-8 sm:py-10 min-h-[80vh]">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8">
-        <button
-          type="button"
-          onClick={() => navigate('/explore')}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#123B2A] hover:text-[#2F8F4E] mb-6 cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Explore Group Buys
-        </button>
+        <div className="flex items-center justify-between gap-4 mb-6">
+          <button
+            type="button"
+            onClick={() => navigate('/explore')}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#123B2A] hover:text-[#2F8F4E] cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Explore Group Buys
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const url = window.location.href;
+              if (navigator.clipboard?.writeText) {
+                void navigator.clipboard.writeText(url).then(() => {
+                  setCopiedLink(true);
+                  setTimeout(() => setCopiedLink(false), 2500);
+                });
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#D4CEBE] text-xs font-semibold text-[#123B2A] hover:bg-[#ECE8DA] cursor-pointer"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            {copiedLink ? 'Link Copied' : 'Share Pool'}
+          </button>
+        </div>
 
         {confirmation ? (
           <div className="bg-white border border-[#E6E1D3] rounded-2xl p-8 max-w-2xl mx-auto">

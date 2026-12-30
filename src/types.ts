@@ -233,3 +233,30 @@ export interface PlatformSettingsRecord {
   productionOrderingEnabled: boolean;
   updatedBy?: string;
 }
+
+export type ProcurementStatus =
+  | 'pending'
+  | 'accepted'
+  | 'declined'
+  | 'dispatched'
+  | 'delivered'
+  | 'cancelled';
+
+export interface ProcurementRequestRecord {
+  id: string;
+  supplierId: string;
+  supplierOwnerId: string;
+  supplierName: string;
+  groupBuyId?: string;
+  productTitle: string;
+  quantityRequested: number;
+  unitLabel: string;
+  offeredUnitPriceNgn: number;
+  targetHubName: string;
+  deliveryDueDate: string;
+  notes?: string;
+  status: ProcurementStatus;
+  isDemoData: boolean;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}

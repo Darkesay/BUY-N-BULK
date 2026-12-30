@@ -304,6 +304,29 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["demoModeEnabled", "paymentsEnabled", "productionOrderingEnabled", "updatedAt"]
+    },
+    "ProcurementRequest": {
+      "title": "ProcurementRequest",
+      "description": "Bulk sourcing request issued by an administrator to a supplier.",
+      "type": "object",
+      "properties": {
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "groupBuyId": { "type": "string", "maxLength": 128 },
+        "productTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "quantityRequested": { "type": "number" },
+        "unitLabel": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "offeredUnitPriceNgn": { "type": "number" },
+        "targetHubName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "deliveryDueDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "dispatched", "delivered", "cancelled"] },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierId", "supplierOwnerId", "supplierName", "productTitle", "quantityRequested", "unitLabel", "offeredUnitPriceNgn", "targetHubName", "deliveryDueDate", "status", "isDemoData", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -323,6 +346,7 @@
     "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Payment state records separate from orders." },
     "/refunds/{refundId}": { "schema": { "$ref": "#/entities/Refund" }, "description": "Refund requests and resolution statuses." },
     "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable administrative audit logs." },
-    "/platform_settings/{settingId}": { "schema": { "$ref": "#/entities/PlatformSettings" }, "description": "Global platform operational flags." }
+    "/platform_settings/{settingId}": { "schema": { "$ref": "#/entities/PlatformSettings" }, "description": "Global platform operational flags." },
+    "/procurement_requests/{requestId}": { "schema": { "$ref": "#/entities/ProcurementRequest" }, "description": "Admin-issued bulk procurement requests and supplier fulfilment tracking." }
   }
 }

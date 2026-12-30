@@ -154,11 +154,17 @@ export function ExplorePage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((item) => (
-              <GroupBuyCard key={item.id} item={item} />
-            ))}
-          </div>
+          <>
+            <p className="text-xs text-[#52635A] mb-4 tabular-nums">
+              Showing <strong className="text-[#123B2A]">{filtered.length}</strong> of {groupBuys.length} group purchase listings
+              {selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filtered.map((item) => (
+                <GroupBuyCard key={item.id} item={item} />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

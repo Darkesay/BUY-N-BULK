@@ -42,6 +42,8 @@ export function CustomerDashboard() {
   const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderStatusFilter, setOrderStatusFilter] = useState('all');
 
   const [profileForm, setProfileForm] = useState({
     displayName: '',
@@ -118,6 +120,21 @@ export function CustomerDashboard() {
   const activeOrders = orders.filter(
     (o) => o.orderStatus !== 'collected' && o.orderStatus !== 'cancelled'
   );
+  const estimatedDemoSavings = orders.reduce((sum, o) => {
+    const gb = groupBuys.find((g) => g.id === o.groupBuyId);
+    if (!gb || gb.marketPriceNgn <= o.unitPriceNgn) return sum;
+    return sum + (gb.marketPriceNgn - o.unitPriceNgn) * o.quantity;
+  }, 0);
+  const filteredOrders = orders.filter((o) => {
+    const matchesStatus = orderStatusFilter === 'all' || o.orderStatus === orderStatusFilter;
+    const q = orderSearch.trim().toLowerCase();
+    const matchesQ =
+      !q ||
+      o.groupBuyTitle.toLowerCase().includes(q) ||
+      o.collectionCode.toLowerCase().includes(q) ||
+      o.hubName.toLowerCase().includes(q);
+    return matchesStatus && matchesQ;
+  });
 
   const handleMarkCollected = async (order: OrderRecord) => {
     try {
@@ -194,12 +211,12 @@ export function CustomerDashboard() {
               <p className="text-xs text-white/65 truncate">{user.email}</p>
             </div>
 
-            <nav className="space-y-1">
+            <nav className="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
               {[
                 { id: 'overview', label: 'Overview', icon: ShoppingBag },
                 { id: 'orders', label: 'My Orders', icon: Package },
                 { id: 'notifications', label: `Notifications (${unreadCount})`, icon: Bell },
-                { id: 'settings', label: 'Account Settings', icon: Settings },
+                { id: 'settings', label: 'Settings', icon: Settings },
               ].map((item) => {
                 const Icon = item.icon;
                 const active = tab === item.id;
@@ -208,14 +225,14 @@ export function CustomerDashboard() {
                     key={item.id}
                     type="button"
                     onClick={() => setTab(item.id as Tab)}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                    className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#2F8F4E] text-white'
                         : 'text-white/80 hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
+                    <span>{item.label}</span>
                   </button>
                 );
               })}
@@ -301,7 +318,7 @@ export function CustomerDashboard() {
 
           {tab === 'overview' && (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 tabular-nums">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
                 <div className="bg-white border border-[#E6E1D3] rounded-2xl p-5">
                   <p className="text-xs text-[#6B7A72] mb-1">Active Reservations</p>
                   <p className="text-2xl font-extrabold text-[#123B2A]">{activeOrders.length}</p>
@@ -311,10 +328,23 @@ export function CustomerDashboard() {
                   <p className="text-2xl font-extrabold text-[#123B2A]">{orders.length}</p>
                 </div>
                 <div className="bg-white border border-[#E6E1D3] rounded-2xl p-5">
-                  <p className="text-xs text-[#6B7A72] mb-1">Unread Notifications</p>
-                  <p className="text-2xl font-extrabold text-[#2F8F4E]">{unreadCount}</p>
+                  <p className="text-xs text-[#6B7A72] mb-1">Est. Savings (Demo)</p>
+                  <p className="text-2xl font-extrabold text-[#2F8F4E]">{formatNgn(estimatedDemoSavings)}</p>
+                </div>
+                <div className="bg-white border border-[#E6E1D3] rounded-2xl p-5">
+                  <p className="text-xs text-[#6B7A72] mb-1">Unread Alerts</p>
+                  <p className="text-2xl font-extrabold text-[#123B2A]">{unreadCount}</p>
                 </div>
               </div>
+
+              {activeOrders.length > 0 && (
+                <div className="bg-[#EEF0CE] border border-[#DCE0B2] rounded-2xl p-5 text-sm text-[#123B2A]">
+                  <p className="font-bold mb-1">Collection Instructions</p>
+                  <p className="text-xs text-[#3D4E44] leading-relaxed">
+                    Once live operations open and your order status changes to <strong>ready_for_collection</strong>, visit your assigned neighbourhood hub with your unique <strong>BNB-XXXXXX</strong> collection code to inspect and confirm receipt.
+                  </p>
+                </div>
+              )}
 
               <div className="bg-white border border-[#E6E1D3] rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-4">
@@ -387,11 +417,34 @@ export function CustomerDashboard() {
 
           {tab === 'orders' && (
             <div className="bg-white border border-[#E6E1D3] rounded-2xl overflow-hidden">
-              <div className="p-5 border-b border-[#ECE8DA]">
+              <div className="p-5 border-b border-[#ECE8DA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2 className="text-lg font-bold text-[#123B2A]">Order Reservations</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="search"
+                    value={orderSearch}
+                    onChange={(e) => setOrderSearch(e.target.value)}
+                    placeholder="Search code or item…"
+                    className="px-3 py-1.5 rounded-lg bg-[#F8F5EA] border border-[#D4CEBE] text-xs"
+                  />
+                  <select
+                    aria-label="Filter orders by status"
+                    value={orderStatusFilter}
+                    onChange={(e) => setOrderStatusFilter(e.target.value)}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#F8F5EA] border border-[#D4CEBE] text-xs"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="awaiting_payment_config">Awaiting Payment Config</option>
+                    <option value="sourcing">Sourcing</option>
+                    <option value="at_hub">At Hub</option>
+                    <option value="ready_for_collection">Ready for Collection</option>
+                    <option value="collected">Collected</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
               </div>
-              {orders.length === 0 ? (
-                <div className="p-10 text-center text-sm text-[#52635A]">No orders found yet.</div>
+              {filteredOrders.length === 0 ? (
+                <div className="p-10 text-center text-sm text-[#52635A]">No matching orders found.</div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -406,7 +459,7 @@ export function CustomerDashboard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#ECE8DA] tabular-nums">
-                      {orders.map((o) => (
+                      {filteredOrders.map((o) => (
                         <tr key={o.id} className="hover:bg-[#FAF8F2]">
                           <td className="px-4 py-3">
                             <p className="font-semibold text-[#18231D]">{o.groupBuyTitle}</p>

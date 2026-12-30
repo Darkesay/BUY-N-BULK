@@ -594,6 +594,50 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    function isValidProcurementRequest(data) {
+      return data.keys().hasAll(['supplierId', 'supplierOwnerId', 'supplierName', 'productTitle', 'quantityRequested', 'unitLabel', 'offeredUnitPriceNgn', 'targetHubName', 'deliveryDueDate', 'status', 'isDemoData', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['supplierId', 'supplierOwnerId', 'supplierName', 'groupBuyId', 'productTitle', 'quantityRequested', 'unitLabel', 'offeredUnitPriceNgn', 'targetHubName', 'deliveryDueDate', 'notes', 'status', 'isDemoData', 'createdAt', 'updatedAt'])
+        && isValidId(data.supplierId)
+        && isValidId(data.supplierOwnerId)
+        && isNonEmptyStr(data.supplierName, 140)
+        && isOptStr(data, 'groupBuyId', 128)
+        && isNonEmptyStr(data.productTitle, 140)
+        && data.quantityRequested is number && data.quantityRequested >= 1 && data.quantityRequested <= 100000
+        && isNonEmptyStr(data.unitLabel, 64)
+        && data.offeredUnitPriceNgn is number && data.offeredUnitPriceNgn > 0 && data.offeredUnitPriceNgn <= 100000000
+        && isNonEmptyStr(data.targetHubName, 140)
+        && isNonEmptyStr(data.deliveryDueDate, 40)
+        && isOptStr(data, 'notes', 1000)
+        && data.status in ['pending', 'accepted', 'declined', 'dispatched', 'delivered', 'cancelled']
+        && data.isDemoData is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Procurement requests — admin creates; supplier owner reads & updates fulfilment state
+    match /procurement_requests/{requestId} {
+      allow get: if isValidId(requestId) && ((isSignedIn() && existing().supplierOwnerId == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && existing().supplierOwnerId == request.auth.uid) || isAdmin();
+      allow create: if isValidId(requestId) && isAdmin() && isValidProcurementRequest(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/suppliers/$(incoming().supplierId));
+      allow update: if isValidId(requestId) && isVerified() && isValidProcurementRequest(incoming())
+        && incoming().supplierId == existing().supplierId
+        && incoming().supplierOwnerId == existing().supplierOwnerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().supplierOwnerId == request.auth.uid
+            && existing().status != 'delivered'
+            && existing().status != 'cancelled'
+            && incoming().status in ['accepted', 'declined', 'dispatched']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
     // Startup connection test doc
     match /test/{docId} {
       allow get: if isValidId(docId);
